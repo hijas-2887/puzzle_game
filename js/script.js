@@ -1,26 +1,61 @@
-const puzzle = document.getElementById("puzzle");
+const container = document.getElementById("puzzle-container");
+const moveSound = new Audio("sounds/move.mp3");
 
-let tiles = [1, 2, 3, 4, 5, 6, 7, 8, ""];
-tiles = tiles.sort(() => Math.random() - 0.5);
+let tiles = [];
+let size = 4; // 4x4 puzzle
 
-function drawPuzzle() {
-  puzzle.innerHTML = "";
-  tiles.forEach((tile, index) => {
-    const div = document.createElement("div");
-    div.className = "tile";
-    div.textContent = tile;
-    div.addEventListener("click", () => moveTile(index));
-    puzzle.appendChild(div);
+function createPuzzle() {
+  container.innerHTML = "";
+  tiles = [];
+
+  // Create tiles numbered 1 to 15
+  for (let i = 1; i < size * size; i++) {
+    tiles.push(i);
+  }
+  tiles.push(""); // empty tile
+
+  render();
+}
+
+function render() {
+  container.innerHTML = "";
+  tiles.forEach((value, i) => {
+    const tile = document.createElement("div");
+    tile.classList.add("tile");
+    if (value === "") {
+      tile.classList.add("empty");
+    } else {
+      tile.textContent = value;
+      tile.addEventListener("click", () => moveTile(i));
+    }
+    container.appendChild(tile);
   });
 }
 
 function moveTile(index) {
   const emptyIndex = tiles.indexOf("");
-  const validMoves = [index - 1, index + 1, index - 3, index + 3];
-  if (validMoves.includes(emptyIndex)) {
+
+  // Check if tile is adjacent to empty space
+  if (
+    index === emptyIndex - 1 && emptyIndex % size !== 0 ||
+    index === emptyIndex + 1 && index % size !== 0 ||
+    index === emptyIndex - size ||
+    index === emptyIndex + size
+  ) {
+    // Swap
     [tiles[index], tiles[emptyIndex]] = [tiles[emptyIndex], tiles[index]];
-    drawPuzzle();
+    render();
+
+    // Play sound effect
+    moveSound.currentTime = 0; 
+    moveSound.play();
   }
 }
 
-drawPuzzle();
+// Dark mode toggle
+document.getElementById("toggleDark").addEventListener("click", () => {
+  document.body.classList.toggle("dark");
+});
+
+// Start game
+createPuzzle();
